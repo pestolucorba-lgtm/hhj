@@ -1,0 +1,1505 @@
+﻿index.html
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Yeni Yılım &amp; 120 Dilde Aşkım</title>
+<style>
+  :root {
+    --bg-dark: #13070e;
+    --bg-mid: #280c1c;
+    --rose: #ff5d9e;
+    --rose-soft: #ff9ec4;
+    --gold: #ffd180;
+    --text: #fff7fa;
+    --muted: #f2c4d6;
+    --glass: rgba(255, 255, 255, 0.08);
+    --glass-border: rgba(255, 255, 255, 0.2);
+    --shadow: 0 22px 60px rgba(0, 0, 0, 0.48);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    min-height: 100%;
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background: radial-gradient(circle at 20% 15%, #3d1129 0%, var(--bg-mid) 45%, var(--bg-dark) 100%);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  #bgCanvas,
+  #fxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none !important;
+    z-index: 1 !important;
+  }
+
+  .corner-cat {
+    position: fixed;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(255, 209, 128, 0.55);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    pointer-events: none !important;
+    z-index: 1 !important;
+    opacity: 0.9;
+  }
+
+  .corner-cat.top-left {
+    top: 14px;
+    left: 14px;
+  }
+
+  .corner-cat.top-right {
+    top: 14px;
+    right: 14px;
+  }
+
+  .corner-cat.bottom-left {
+    bottom: 14px;
+    left: 14px;
+  }
+
+  .corner-cat.bottom-right {
+    bottom: 14px;
+    right: 14px;
+  }
+
+  #letterScreen {
+    position: relative;
+    z-index: 9999 !important;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 18px 56px;
+    text-align: center;
+  }
+
+  .top-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 209, 128, 0.35);
+    color: var(--gold);
+    font-size: 0.9rem;
+    margin-bottom: 22px;
+    backdrop-filter: blur(10px);
+  }
+
+  #envelopeWrapper {
+    position: relative;
+    z-index: 9999 !important;
+    width: min(340px, 86vw);
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.25s ease;
+  }
+
+  #envelopeWrapper:hover {
+    transform: translateY(-4px) scale(1.015);
+  }
+
+  .peeking-cat {
+    display: block;
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: 26px;
+    margin: 0 auto -18px;
+    border: 3px solid var(--gold);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .envelope-box {
+    position: relative;
+    z-index: 3;
+    background: linear-gradient(155deg, #5c1638 0%, #3a0c23 100%);
+    border: 1.5px solid rgba(255, 209, 128, 0.45);
+    border-radius: 24px;
+    padding: 36px 24px 28px;
+    box-shadow: var(--shadow);
+  }
+
+  .wax-seal {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ff8cb8, #c81d58);
+    border: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    box-shadow: 0 8px 20px rgba(200, 29, 88, 0.45);
+  }
+
+  .envelope-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .envelope-hint {
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  #openLetterBtn {
+    position: relative;
+    z-index: 9999 !important;
+    margin-top: 22px;
+    padding: 14px 28px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #210713;
+    background: linear-gradient(135deg, var(--gold), var(--rose-soft));
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 12px 30px rgba(255, 93, 158, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  #openLetterBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 36px rgba(255, 93, 158, 0.5);
+  }
+
+  #letterModal {
+    display: none;
+    position: relative;
+    z-index: 9999 !important;
+    width: min(540px, 92vw);
+    margin-top: 24px;
+    background: rgba(34, 9, 23, 0.94);
+    border: 1.5px solid rgba(255, 209, 128, 0.55);
+    border-radius: 26px;
+    padding: 28px 24px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(16px);
+    animation: popIn 0.32s ease;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .letter-heading {
+    font-size: 1.2rem;
+    color: var(--gold);
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+
+  .letter-body {
+    font-size: 1.15rem;
+    line-height: 1.7;
+    color: var(--text);
+    margin-bottom: 24px;
+  }
+
+  #enterRoomBtn {
+    position: relative;
+    z-index: 9999 !important;
+    width: 100%;
+    padding: 15px 24px;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, #ff3d8b, #b51758);
+    border: 1px solid rgba(255, 209, 128, 0.45);
+    border-radius: 16px;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(255, 61, 139, 0.4);
+    transition: transform 0.2s ease;
+  }
+
+  #enterRoomBtn:hover {
+    transform: translateY(-2px);
+  }
+
+  #roomScreen {
+    display: none;
+    position: relative;
+    z-index: 10;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 36px 18px 96px;
+  }
+
+  .hero-card {
+    background: linear-gradient(145deg, rgba(255, 93, 158, 0.16), rgba(255, 209, 128, 0.08));
+    border: 1.5px solid rgba(255, 209, 128, 0.45);
+    border-radius: 28px;
+    padding: 28px 24px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .hero-quote {
+    font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+    line-height: 1.75;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .room-actions-top {
+    display: flex;
+    justify-content: center;
+    margin-top: 18px;
+  }
+
+  #reopenLetterBtn {
+    position: relative;
+    z-index: 9999 !important;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 209, 128, 0.45);
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--gold);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  #reopenLetterBtn:hover {
+    background: rgba(255, 255, 255, 0.18);
+    transform: translateY(-1px);
+  }
+
+  .section-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 26px;
+    padding: 24px 20px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+  }
+
+  .section-title {
+    font-size: 1.35rem;
+    color: var(--gold);
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  .section-sub {
+    font-size: 0.95rem;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
+  .timer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .time-box {
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 209, 128, 0.28);
+    border-radius: 18px;
+    padding: 16px 8px;
+    text-align: center;
+  }
+
+  .time-val {
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 800;
+    color: var(--rose-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .time-lbl {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .lang-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .lang-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(255, 93, 158, 0.2);
+    border: 1px solid rgba(255, 209, 128, 0.4);
+    font-weight: 700;
+    color: var(--gold);
+    font-size: 0.95rem;
+  }
+
+  .lang-counter {
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--rose), var(--gold));
+    transition: width 0.25s linear;
+  }
+
+  .spotlight-msg {
+    min-height: 150px;
+    padding: 20px;
+    border-radius: 20px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 1.08rem;
+    line-height: 1.75;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  .spotlight-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .btn-soft {
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 209, 128, 0.35);
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+
+  .btn-soft:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-1px);
+  }
+
+  .btn-primary {
+    padding: 11px 20px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, var(--gold), var(--rose-soft));
+    color: #220714;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+  }
+
+  .flip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+  }
+
+  .flip-card {
+    perspective: 1000px;
+    height: 168px;
+    cursor: pointer;
+  }
+
+  .flip-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-style: preserve-3d;
+  }
+
+  .flip-card.flipped .flip-inner {
+    transform: rotateY(180deg);
+  }
+
+  .flip-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 20px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border: 1px solid rgba(255, 209, 128, 0.35);
+  }
+
+  .flip-front {
+    background: linear-gradient(150deg, rgba(255, 93, 158, 0.2), rgba(45, 10, 28, 0.75));
+  }
+
+  .flip-front span {
+    font-size: 1.6rem;
+    margin-bottom: 8px;
+  }
+
+  .flip-front strong {
+    font-size: 1.05rem;
+    color: var(--gold);
+  }
+
+  .flip-front small {
+    margin-top: 6px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .flip-back {
+    background: linear-gradient(150deg, rgba(255, 209, 128, 0.2), rgba(28, 8, 20, 0.92));
+    transform: rotateY(180deg);
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  .jar-stage {
+    text-align: center;
+  }
+
+  .jar-visual {
+    width: 112px;
+    height: 132px;
+    margin: 0 auto 16px;
+    border-radius: 24px 24px 34px 34px;
+    border: 2px solid rgba(255, 209, 128, 0.65);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 93, 158, 0.22) 100%);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.6rem;
+    box-shadow: inset 0 0 24px rgba(255, 209, 128, 0.2), 0 12px 28px rgba(0, 0, 0, 0.35);
+  }
+
+  .jar-visual::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    width: 78px;
+    height: 14px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #d89b3c, var(--gold));
+  }
+
+  .wish-display {
+    min-height: 92px;
+    padding: 18px;
+    border-radius: 18px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 209, 128, 0.28);
+    font-size: 1.05rem;
+    line-height: 1.65;
+    margin-bottom: 14px;
+  }
+
+  .wish-pop {
+    animation: popIn 0.3s ease;
+  }
+
+  .wish-footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .wish-count {
+    font-size: 0.9rem;
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .note-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .note-input {
+    flex: 1;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 209, 128, 0.35);
+    background: rgba(0, 0, 0, 0.32);
+    color: var(--text);
+    font-size: 0.98rem;
+    outline: none;
+  }
+
+  .note-input::placeholder {
+    color: rgba(255, 247, 250, 0.55);
+  }
+
+  .notes-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+
+  .note-item {
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 209, 128, 0.28);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    animation: popIn 0.25s ease;
+  }
+
+  .note-text {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    word-break: break-word;
+  }
+
+  .note-del {
+    background: transparent;
+    border: none;
+    color: var(--rose-soft);
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+
+  .midnight-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .midnight-box {
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 209, 128, 0.25);
+    border-radius: 16px;
+    padding: 12px 6px;
+    text-align: center;
+  }
+
+  .midnight-num {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .midnight-lbl {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  #midnightPreviewBox {
+    display: none;
+    margin-top: 14px;
+    padding: 18px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(255, 93, 158, 0.22), rgba(255, 209, 128, 0.16));
+    border: 1px solid var(--gold);
+    text-align: center;
+    line-height: 1.7;
+    animation: popIn 0.3s ease;
+  }
+
+  .finale-box {
+    text-align: center;
+    padding: 28px 20px;
+  }
+
+  #finaleBtn {
+    padding: 16px 32px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #210713;
+    background: linear-gradient(135deg, var(--gold), #ff85b8);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 14px 36px rgba(255, 209, 128, 0.35);
+    transition: transform 0.2s ease;
+  }
+
+  #finaleBtn:hover {
+    transform: translateY(-2px) scale(1.02);
+  }
+
+  #finaleMsg {
+    display: none;
+    margin-top: 18px;
+    font-size: 1.15rem;
+    line-height: 1.7;
+    color: var(--gold);
+    font-weight: 700;
+    animation: popIn 0.35s ease;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(25, 6, 17, 0.95);
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 10000;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 560px) {
+    .timer-grid,
+    .midnight-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .note-form {
+      flex-direction: column;
+    }
+
+    .corner-cat {
+      width: 52px;
+      height: 52px;
+    }
+  }
+</style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <canvas id="fxCanvas"></canvas>
+
+  <script>
+    const CAT_STICKER_SRC = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <defs>
+          <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffe7f0"/>
+            <stop offset="100%" stop-color="#ffc2dc"/>
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="60" r="56" fill="#2b0b1d"/>
+        <polygon points="24,52 18,18 48,36" fill="url(#fur)" stroke="#ff85b8" stroke-width="3"/>
+        <polygon points="96,52 102,18 72,36" fill="url(#fur)" stroke="#ff85b8" stroke-width="3"/>
+        <ellipse cx="60" cy="68" rx="38" ry="32" fill="url(#fur)" stroke="#ff85b8" stroke-width="3"/>
+        <circle cx="46" cy="65" r="5.5" fill="#260918"/>
+        <circle cx="74" cy="65" r="5.5" fill="#260918"/>
+        <circle cx="44.5" cy="63" r="2" fill="#ffffff"/>
+        <circle cx="72.5" cy="63" r="2" fill="#ffffff"/>
+        <ellipse cx="36" cy="73" rx="6" ry="3.5" fill="#ff7aa8" opacity="0.65"/>
+        <ellipse cx="84" cy="73" rx="6" ry="3.5" fill="#ff7aa8" opacity="0.65"/>
+        <polygon points="60,71 55,76 65,76" fill="#ff4d8d"/>
+        <path d="M52,80 Q56,85 60,80 Q64,85 68,80" fill="none" stroke="#260918" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="22" y1="70" x2="36" y2="72" stroke="#260918" stroke-width="2" stroke-linecap="round"/>
+        <line x1="22" y1="77" x2="36" y2="76" stroke="#260918" stroke-width="2" stroke-linecap="round"/>
+        <line x1="98" y1="70" x2="84" y2="72" stroke="#260918" stroke-width="2" stroke-linecap="round"/>
+        <line x1="98" y1="77" x2="84" y2="76" stroke="#260918" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    `);
+
+    window.openLetter = function () {
+      const modal = document.getElementById("letterModal");
+      if (modal) {
+        modal.style.display = "block";
+        modal.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    };
+
+    window.enterRoom = function () {
+      const letterScreen = document.getElementById("letterScreen");
+      const roomScreen = document.getElementById("roomScreen");
+      if (letterScreen) letterScreen.style.display = "none";
+      if (roomScreen) roomScreen.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (typeof window.startSpotlightLoop === "function") {
+        window.startSpotlightLoop();
+      }
+    };
+
+    window.reopenLetter = function () {
+      const letterScreen = document.getElementById("letterScreen");
+      const roomScreen = document.getElementById("roomScreen");
+      const modal = document.getElementById("letterModal");
+      if (roomScreen) roomScreen.style.display = "none";
+      if (letterScreen) letterScreen.style.display = "flex";
+      if (modal) modal.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  </script>
+
+  <img class="corner-cat top-left" alt="Sevimli kedi çıkartması" />
+  <img class="corner-cat top-right" alt="Sevimli kedi çıkartması" />
+  <img class="corner-cat bottom-left" alt="Sevimli kedi çıkartması" />
+  <img class="corner-cat bottom-right" alt="Sevimli kedi çıkartması" />
+
+  <section id="letterScreen">
+    <div class="top-badge">✨ Yeni Yıl Özel Mektubu ✨</div>
+
+    <div id="envelopeWrapper" onclick="openLetter()">
+      <img class="peeking-cat" alt="Zarfın arkasından bakan sevimli kedi" />
+      <div class="envelope-box">
+        <div class="wax-seal">💌</div>
+        <div class="envelope-title">Sana Bir Yeni Yıl Mektubum Var</div>
+        <div class="envelope-hint">Zarfa dokun ya da aşağıdaki butona bas</div>
+      </div>
+    </div>
+
+    <button id="openLetterBtn" type="button" onclick="openLetter()">Mektubu Aç 💌</button>
+
+    <div id="letterModal">
+      <div class="letter-heading">Yeni Yılım İçin Tek Dileğim</div>
+      <p class="letter-body">
+        yeni yılıma benle girip, devamındaki yıllarımı güzelleştirmek istemez misin sevgilim?
+      </p>
+      <button id="enterRoomBtn" type="button" onclick="enterRoom()">Odaya Gir ❤️</button>
+    </div>
+  </section>
+
+  <main id="roomScreen">
+    <section class="hero-card">
+      <p class="hero-quote">
+        pek belli edemiyorum özür dilerim ama seni herşeyden, herkesten fazla seviyorum, beni sevdiğin bana değer verdiğin icinde mutluyum iyiki benimlesin iyiki O gün bana açılmışsın sevgilim
+      </p>
+      <div class="room-actions-top">
+        <button id="reopenLetterBtn" type="button" onclick="reopenLetter()">💌 Mektubu Tekrar Aç</button>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title">Birlikte Geçen Zamanımız</h2>
+      <p class="section-sub">21 Kasım 2026, saat 22:25’ten beri her saniye</p>
+      <div class="timer-grid">
+        <div class="time-box">
+          <div class="time-val" id="daysVal">0</div>
+          <div class="time-lbl">Gün</div>
+        </div>
+        <div class="time-box">
+          <div class="time-val" id="hoursVal">00</div>
+          <div class="time-lbl">Saat</div>
+        </div>
+        <div class="time-box">
+          <div class="time-val" id="minsVal">00</div>
+          <div class="time-lbl">Dakika</div>
+        </div>
+        <div class="time-box">
+          <div class="time-val" id="secsVal">00</div>
+          <div class="time-lbl">Saniye</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" aria-live="polite">
+      <h2 class="section-title">120 Dilde Kalbimdeki Sen</h2>
+      <p class="section-sub">Tek tek otomatik akan özel mesaj kartı</p>
+
+      <div class="lang-meta">
+        <span class="lang-pill" id="langNamePill">🇹🇷 Türkçe</span>
+        <span class="lang-counter" id="langCounterText">1 / 120</span>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="langProgressFill"></div>
+      </div>
+
+      <div class="spotlight-msg" id="spotlightMessage"></div>
+
+      <div class="spotlight-controls">
+        <button class="btn-soft" type="button" id="prevLangBtn">⏮ Önceki</button>
+        <button class="btn-primary" type="button" id="toggleAutoBtn">⏸ Durdur</button>
+        <button class="btn-soft" type="button" id="nextLangBtn">Sonraki ⏭</button>
+        <button class="btn-soft" type="button" id="randomLangBtn">🎲 Rastgele</button>
+        <button class="btn-soft" type="button" id="copyLangBtn">📋 Kopyala</button>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title">Neden Sen?</h2>
+      <p class="section-sub">Kartlara dokunarak arkasını çevirebilirsin</p>
+      <div class="flip-grid" id="flipGrid"></div>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title">Yeni Yıl Dilek Kavanozu</h2>
+      <p class="section-sub">Yeni yıl için kavanozdan tatlı bir dilek çek</p>
+      <div class="jar-stage">
+        <div class="jar-visual">🫙</div>
+        <div class="wish-display" id="wishDisplay">
+          Kavanozdaki ilk dileği çekmek için aşağıdaki butona dokun ✨
+        </div>
+        <button class="btn-primary" type="button" id="drawWishBtn">Yeni Dilek Çek ✨</button>
+        <div class="wish-footer-row">
+          <span class="wish-count" id="wishCountText">Çekilen dilek: 0</span>
+          <button class="btn-soft" type="button" id="copyWishBtn">📋 Dileği Kopyala</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title">Küçük Anı Notları</h2>
+      <p class="section-sub">Aklına gelen tatlı bir anıyı veya planı buraya not al</p>
+      <form class="note-form" id="noteForm">
+        <input
+          class="note-input"
+          type="text"
+          id="noteInput"
+          maxlength="180"
+          placeholder="Örn: İlk kahvemiz, yılbaşı gecesi planımız..."
+          autocomplete="off"
+        />
+        <button class="btn-primary" type="submit">Not Ekle</button>
+      </form>
+      <div class="notes-list" id="notesList"></div>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title">Gece Yarısı Sürprizi</h2>
+      <p class="section-sub">31 Aralık 2026 gece yarısına (00:00) kalan süre</p>
+      <div class="midnight-grid">
+        <div class="midnight-box">
+          <div class="midnight-num" id="mDays">00</div>
+          <div class="midnight-lbl">Gün</div>
+        </div>
+        <div class="midnight-box">
+          <div class="midnight-num" id="mHours">00</div>
+          <div class="midnight-lbl">Saat</div>
+        </div>
+        <div class="midnight-box">
+          <div class="midnight-num" id="mMins">00</div>
+          <div class="midnight-lbl">Dakika</div>
+        </div>
+        <div class="midnight-box">
+          <div class="midnight-num" id="mSecs">00</div>
+          <div class="midnight-lbl">Saniye</div>
+        </div>
+      </div>
+      <div style="text-align: center;">
+        <button class="btn-soft" type="button" id="midnightPreviewBtn">Gece Yarısı Mesajını Önizle ✨</button>
+      </div>
+      <div id="midnightPreviewBox">
+        Saat 00:00 vurduğunda yeni yılın ilk saniyesinde de ilk düşüncem yine sen olacaksın. Yeni yıl bize sağlık, huzur ve daha nice güzel gün getirsin sevgilim. ✨❤️
+      </div>
+    </section>
+
+    <section class="section-card finale-box">
+      <button id="finaleBtn" type="button">Mutlu Yıllar Sevgilim 🎆</button>
+      <div id="finaleMsg">
+        🎆 Mutlu Yıllar Sevgilim! Yeni yılda da her anımda seninle gülmek, seninle büyümek en büyük mutluluğum. Seni çok seviyorum! ❤️✨
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    (function () {
+      document.querySelectorAll("img.corner-cat, img.peeking-cat").forEach((img) => {
+        img.src = CAT_STICKER_SRC;
+      });
+
+      const toastBox = document.getElementById("toastBox");
+      let toastTimer = null;
+      function showToast(text) {
+        if (!toastBox) return;
+        toastBox.textContent = text;
+        toastBox.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastBox.classList.remove("show"), 2200);
+      }
+
+      const startDate = new Date(2026, 10, 21, 22, 25, 0);
+      function updateRelationshipTimer() {
+        const now = new Date();
+        let diffSec = Math.floor((now - startDate) / 1000);
+        if (diffSec < 0) diffSec = 0;
+
+        const days = Math.floor(diffSec / 86400);
+        const hours = Math.floor((diffSec % 86400) / 3600);
+        const mins = Math.floor((diffSec % 3600) / 60);
+        const secs = diffSec % 60;
+
+        const dEl = document.getElementById("daysVal");
+        const hEl = document.getElementById("hoursVal");
+        const mEl = document.getElementById("minsVal");
+        const sEl = document.getElementById("secsVal");
+
+        if (dEl) dEl.textContent = String(days);
+        if (hEl) hEl.textContent = String(hours).padStart(2, "0");
+        if (mEl) mEl.textContent = String(mins).padStart(2, "0");
+        if (sEl) sEl.textContent = String(secs).padStart(2, "0");
+      }
+
+      const midnightTarget = new Date(2026, 11, 31, 0, 0, 0);
+      function updateMidnightTimer() {
+        const now = new Date();
+        let remSec = Math.floor((midnightTarget - now) / 1000);
+        if (remSec < 0) remSec = 0;
+
+        const d = Math.floor(remSec / 86400);
+        const h = Math.floor((remSec % 86400) / 3600);
+        const m = Math.floor((remSec % 3600) / 60);
+        const s = remSec % 60;
+
+        const md = document.getElementById("mDays");
+        const mh = document.getElementById("mHours");
+        const mm = document.getElementById("mMins");
+        const ms = document.getElementById("mSecs");
+
+        if (md) md.textContent = String(d).padStart(2, "0");
+        if (mh) mh.textContent = String(h).padStart(2, "0");
+        if (mm) mm.textContent = String(m).padStart(2, "0");
+        if (ms) ms.textContent = String(s).padStart(2, "0");
+      }
+
+      updateRelationshipTimer();
+      updateMidnightTimer();
+      setInterval(() => {
+        updateRelationshipTimer();
+        updateMidnightTimer();
+      }, 1000);
+
+      const TR_LONG_MSG = ", benim bebeğim , benim sevgilim, benim herşeyim, benim birtanem, benim yakışıklım, benim becereklim, benim yeteneklim, benim zeki, düşünceli kalplim hayatıma girdiğin gün hiç çıkmamanı isteyeceğimi biliyordum, sen tam anlamıyla mükemmeldin benim için. hiç beraber olacağımızı da düşünmemiştim, ama olduk ve bundan fazlasıyla memnun ve sevinçliyim, telefona bakıp gülme sebebim olmanı, sevgini hissettirip çoğu şeyi alttan almanı, yaptığın çoğu şeye beni de dahil etmeni, kısacası her zerreni seviyroum sevgilim, iyi ki benimlesin, iyi ki bu yıl tanrı seni bana kazandırmış bebeğim.";
+
+      const baseLanguages = [
+        ["🇹🇷", "Türkçe", TR_LONG_MSG],
+        ["🇬🇧", "English", "My baby, my love, my everything, my one and only, my handsome, capable, talented, smart, and thoughtful heart—the day you entered my life I knew I would never want you to leave; you were truly perfection to me. I never even imagined we would be together, yet we are, and I am beyond grateful and happy. I love being the reason you smile at your phone, how you make your love felt and stay patient, how you include me in so much of what you do—every single piece of you, my love. I am so glad you are with me and that this year brought you to me, baby."],
+        ["🇪🇸", "Español", "Mi bebé, mi amor, mi todo, mi única, mi guapo, capaz, talentoso y de corazón tan atento—desde el día que entraste en mi vida supe que nunca querría que te fueras; eras perfecta para mí. Nunca imaginé que estaríamos juntos, pero lo estamos, y me hace inmensamente feliz. Amo ser el motivo de tu sonrisa al mirar el teléfono, cómo demuestras tu cariño y cedes en tantas cosas, y cómo me incluyes en lo que haces; amo cada parte de ti, amor mío."],
+        ["🇫🇷", "Français", "Mon bébé, mon amour, mon tout, mon unique, mon beau, débrouillard, talentueux et si attentionné—dès le jour où tu es entré dans ma vie, j'ai su que je ne voudrais jamais que tu partes; tu étais parfait pour moi. Je n'avais même pas imaginé qu'on serait ensemble, et pourtant nous le sommes, et j'en suis tellement heureux. J'aime être la raison de ton sourire devant ton téléphone, ta tendresse, ta patience et la façon dont tu m'intègres à tant de choses."],
+        ["🇩🇪", "Deutsch", "Mein Schatz, meine Liebe, mein Alles, mein Ein und Alles, mein gutaussehendes, fähiges, talentiertes und rücksichtsvolles Herz—schon an dem Tag, als du in mein Leben kamst, wusste ich, dass ich dich nie wieder gehen lassen möchte; du warst einfach perfekt für mich. Ich hätte nie gedacht, dass wir zusammenkommen, aber wir sind es, und ich bin überglücklich darüber. Ich liebe jede Faser an dir, mein Schatz."],
+        ["🇮🇹", "Italiano", "Amore mio, mia vita, mio tutto, unico mio, bello, capace, talentuoso e dal cuore così premuroso—dal giorno in cui sei entrato nella mia vita ho capito che non avrei mai voluto perderti; per me eri perfetto. Non avrei mai immaginato che staremmo insieme, e invece eccoci qui, e ne sono felicissimo. Amo ogni parte di te, amore mio."],
+        ["🇵🇹", "Português", "Meu bem, meu amor, meu tudo, meu único, meu lindo, capaz, talentoso e de coração tão atencioso—desde o dia em que entrou na minha vida eu soube que nunca ia querer que você fosse embora; você era perfeito para mim. Nunca imaginei que ficaríamos juntos, mas estamos, e eu fico imensamente feliz por isso. Amo cada pedacinho de você, meu amor."],
+        ["🇷🇺", "Русский", "Мой малыш, моя любовь, моё всё, мой единственный, мой красивый, умелый, талантливый и чуткий—с того дня, как ты вошёл в мою жизнь, я знала, что не захочу тебя отпускать; ты был для меня идеален. Я даже не думала, что мы будем вместе, но мы вместе, и я бесконечно счастлива. Люблю каждую твою частичку, любимый."],
+        ["🇸🇦", "العربية", "يا حبيبي ويا كل حياتي ويا أغلى ما أملك، يا جميل القلب والذكاء والاهتمام—منذ اليوم الذي دخلت فيه حياتي عرفت أنني لا أريدك أن ترحل أبدًا؛ كنت مثاليًا بالنسبة لي. لم أتخيل يومًا أننا سنكون معًا، لكننا معًا وأنا سعيدة للغاية بذلك. أحب كل تفصيل فيك يا حبيبي."],
+        ["🇯🇵", "日本語", "私の赤ちゃん、私の愛する人、私のすべて、かけがえのない人、かっこよくて器用で才能があり、優しくて思いやりのあるあなたへ。人生に入ってきた日からずっと一緒にいたいと思っていたし、私にとって完璧でした。付き合えるなんて思ってもいなかったけれど、今一緒にいられて本当に幸せです。あなたのすべてが大好きです。"],
+        ["🇰🇷", "한국어", "내 아기, 내 사랑, 내 전부, 하나뿐인 내 사람, 멋지고 다재다능하며 똑똑하고 따뜻한 마음을 가진 그대—내 삶에 들어온 날부터 떠나지 않길 바랐어요. 내겐 정말 완벽했거든요. 함께하게 될 줄은 상상도 못 했지만 지금 함께여서 너무 기쁘고 행복해요. 그대의 모든 순간과 조각을 사랑해요, 내 사랑."],
+        ["🇨🇳", "中文 (简体)", "我的宝贝、我的爱人、我的一切、我唯一的挚爱，帅气、能干、有才华又温柔体贴的你——从你走进我生命的那一刻起，我就知道不想让你离开；对我来说你就是完美的。我从未想过我们会在一起，但我们真的在一起了，我感到无比开心和幸福。我爱你的每一面，亲爱的。"]
+      ];
+
+      const extraLangTemplates = [
+        ["🇳🇱", "Nederlands", "Mijn lieverd, mijn alles, mijn enige echte—vanaf de dag dat je in mijn leven kwam wist ik dat ik je nooit wilde laten gaan; ik hou van elk stukje van jou, schat."],
+        ["🇸🇪", "Svenska", "Min älskling, mitt allt, min enda—ändå från den dag du kom in i mitt liv visste jag att jag aldrig ville att du skulle lämna; jag älskar varenda del av dig."],
+        ["🇳🇴", "Norsk", "Min kjære, mitt alt, min eneste—helt siden dagen du kom inn i livet mitt visste jeg at jeg aldri ville miste deg; jeg elsker hver eneste del av deg."],
+        ["🇩🇰", "Dansk", "Min skat, mit alt, min eneste—lige siden den dag du trådte ind i mit liv, vidste jeg, at jeg aldrig ville give slip på dig; jeg elsker hver eneste del af dig."],
+        ["🇫🇮", "Suomi", "Rakkaani, kaikkeni, ainutlaatuuiseni—siitä päivästä lähtien kun tulit elämääni tiesin, etten halua sinun koskaan lähtevän; rakastan jokaista osaasi."],
+        ["🇵🇱", "Polski", "Kochanie, moje wszystko, mój jedyny—od dnia, w którym wszedłeś do mojego życia, wiedziałam, że nigdy nie będę chciała, żebyś odszedł; kocham każdą twoją cząstkę."],
+        ["🇨🇿", "Čeština", "Lásko moje, mé všechno, můj jediný—od chvíle, kdy jsi vstoupil do mého života, věděla jsem, že nechci, abys odešel; miluji každý tvůj kousek."],
+        ["🇸🇰", "Slovenčina", "Láska moja, môj svet, môj jediný—od dňa, keď si vstúpil do môjho života, vedela som, že nechcem, aby si odišiel; milujem každý tvoj kúsok."],
+        ["🇭🇺", "Magyar", "Szerelmem, mindenem, egyetlenem—attól a naptól, hogy beléptél az életembe, tudtam, hogy sosem akarom, hogy elmenj; imádlak minden porcikádban."],
+        ["🇬🇷", "Ελληνικά", "Αγάπη μου, το παν μου, το μοναδικό μου—από τη μέρα που μπήκες στη ζωή μου ήξερα ότι δεν θα ήθελα ποτέ να φύγεις; αγαπώ κάθε κομμάτι σου."],
+        ["🇷🇴", "Română", "Iubirea mea, totul meu, unicul meu—din ziua în care ai intrat în viața mea am știut că nu voi vrea niciodată să pleci; iubesc fiecare părticică din tine."],
+        ["🇧🇬", "Български", "Любов моя, всичко за мен, единственият ми—от деня, в който влезе в живота ми, знаех, че никога няма да искам да си тръгнеш; обичам всяка твоя частица."],
+        ["🇺🇦", "Українська", "Коханий, моє все, мій єдиний—з того дня, як ти увійшов у моє життя, я знала, що не захочу, щоб ти пішов; люблю кожну твою частинку."],
+        ["🇭🇷", "Hrvatski", "Ljubavi moja, moje sve, moj jedini—od dana kada si ušao u moj život znala sam da nikada neću htjeti da odeš; volim svaki tvoj dio."],
+        ["🇸🇷", "Српски", "Љубави моја, моје све, мој једини—од дана када си ушао у мој живот знала сам да никада нећу хтети да одеш; волим сваки твој део."],
+        ["🇧🇦", "Bosanski", "Ljubavi moja, moje sve, moj jedini—od dana kada si ušao u moj život znala sam da nikada neću htjeti da odeš; volim svaki tvoj dio."],
+        ["🇸🇮", "Slovenščina", "Ljubezen moja, moje vse, moj edini—od dneva, ko si vstopil v moje življenje, sem vedela, da nočem, da greš; ljubim vsak tvoj delček."],
+        ["🇱🇹", "Lietuvių", "Meile mano, mano viskas, mano vienintelis—nuo tos dienos, kai įžengei į mano gyvenimą, žinojau, kad nenorėsiu, jog išeitum; myliu kiekvieną tavo dalelę."],
+        ["🇱🇻", "Latviešu", "Mīlestība mana, mans viss, mans vienīgais—kopš dienas, kad ienāci manā dzīvē, zināju, ka negribēšu, lai tu aiziet; mīlu katru tavu daļiņu."],
+        ["🇪🇪", "Eesti", "Kallis, mu kõik, mu ainus—sellest päevast alates, kui tulid mu ellu, teadsin, et ei taha, et sa kunagi lahkuksid; armastan iga sinu osa."],
+        ["🇮🇸", "Íslenska", "Ástin mín, allt mitt, minn eini—frá þeim degi sem þú komst inn í líf mitt vissi ég að ég vildi aldrei að þú færir; ég elska hvern einasta hluta af þér."],
+        ["🇮🇪", "Gaeilge", "Mo ghrá, mo shaol, mo dhuine amháin—ón lá a tháinig tú isteach i mo shaol bhí a fhios agam nach mbeadh mé ag iarraidh go n-imeodh tú; tá grá agam do gach cuid díot."],
+        ["🏴󠁧󠁢󠁷󠁬󠁳󠁿", "Cymraeg", "Fy nghariad, fy holl fyd, fy unig un—er y diwrnod y daethost i mewn i'm bywyd roeddwn i'n gwybod na fyddwn i byth eisiau i ti adael; rwy'n caru pob rhan ohonat."],
+        ["🇪🇺", "Euskara", "Nire maitia, nire dena, nire bakarra—nire bizitzan sartu zinen egunetik banekien ez nuela inoiz zuk joaterik nahi; zure zati bakoitza maite dut."],
+        ["🏴", "Català", "Amor meu, el meu tot, el meu únic—des del dia que vas entrar a la meva vida vaig saber que no voldria mai que marxessis; estimo cada part de tu."],
+        ["🏴", "Galego", "Meu amor, o meu todo, o meu único—dende o día que entraches na miña vida souben que nunca querería que marchases; quero cada anaquiño de ti."],
+        ["🇵🇹", "Português (BR)", "Meu bem, meu amor, meu tudo, meu único—desde o dia em que você entrou na minha vida eu soube que nunca ia querer que você fosse embora; amo cada pedacinho seu."],
+        ["🇲🇽", "Español (MX)", "Mi bebé, mi amor, mi todo, mi único—desde el día que entraste a mi vida supe que nunca querría que te fueras; amo cada parte de ti, mi vida."],
+        ["🇦🇷", "Español (AR)", "Mi amor, mi todo, mi único—desde el día que entraste a mi vida supe que nunca iba a querer que te vayas; amo cada parte tuya."],
+        ["🇨🇴", "Español (CO)", "Mi amor, mi todo, mi único—desde el día que entraste a mi vida supe que nunca querría que te fueras; amo cada pedacito de ti."],
+        ["🇨🇱", "Español (CL)", "Mi amor, mi todo, mi único—desde el día que entraste a mi vida supe que nunca querría que te fueras; amo cada parte de ti."],
+        ["🇵🇪", "Español (PE)", "Mi amor, mi todo, mi único—desde el día que entraste a mi vida supe que nunca querría que te fueras; amo cada parte de ti."],
+        ["🇻🇪", "Español (VE)", "Mi amor, mi todo, mi único—desde el día que entraste a mi vida supe que nunca querría que te fueras; amo cada parte de ti."],
+        ["🇵🇭", "Filipino", "Mahal ko, buhay ko, nag-iisa ko—mula nang pumasok ka sa buhay ko alam kong ayokong mawala ka; mahal na mahal ko ang bawat bahagi mo."],
+        ["🇮🇩", "Bahasa Indonesia", "Sayangku, segalanya bagiku, satu-satunya—sejak hari kamu masuk ke hidupku aku tahu aku tak ingin kamu pergi; aku mencintai setiap bagian dirimu."],
+        ["🇲🇾", "Bahasa Melayu", "Sayangku, segalanya buatku, satu-satunya—sejak hari awak masuk ke dalam hidup saya, saya tahu saya tak mahu awak pergi; saya sayang setiap inci diri awak."],
+        ["🇹🇭", "ไทย", "ที่รักของฉัน ทุกสิ่งทุกอย่างของฉัน คนเดียวของฉัน—ตั้งแต่วันที่คุณเข้ามาในชีวิต ฉันก็รู้ว่าไม่อยากให้คุณจากไปไหน รักทุกอย่างที่เป็นคุณนะ"],
+        ["🇻🇳", "Tiếng Việt", "Người yêu của em, tất cả của em, duy nhất của em—từ ngày anh bước vào cuộc đời em, em biết mình chẳng bao giờ muốn anh rời đi; em yêu từng chút một của anh."],
+        ["🇮🇳", "हिन्दी", "मेरी जान, मेरी दुनिया, मेरी सबकुछ—जिस दिन तुम मेरी ज़िंदगी में आए, मैं जान गई थी कि मैं तुम्हें कभी जाने नहीं देना चाहती; तुम्हारा हर हिस्सा प्यारा है।"],
+        ["🇧🇩", "বাংলা", "আমার ভালোবাসা, আমার সবকিছু, আমার একমাত্র—যেদিন তুমি আমার জীবনে এসেছিলে, সেদিনই বুঝেছিলাম আমি তোমাকে হারাতে চাই না; তোমার প্রতিটি অংশ ভালোবাসি।"],
+        ["🇵🇰", "اردو", "میری جان، میری دنیا، میرا سب کچھ—جس دن تم میری زندگی میں آئے، میں جان گئی تھی کہ میں تمہیں کبھی کھونا نہیں چاہتی؛ تمہارا ہر حصہ عزیز ہے۔"],
+        ["🇹🇯", "Тоҷикӣ", "Ҷони ман, ҳамаи ҳастии ман, ягонаи ман—аз рӯзе ки ба ҳаётам ворид шудӣ, медонистам намехоҳам рафтӣ; ҳар зарраатро дӯст медорам."],
+        ["🇺🇿", "Oʻzbekcha", "Jonim, borligʻim, yagonam—hayotimga kirgan kuningdan beri hech ketishingni istamasligimni bilardim; har bir zarrangni yaxshi koʻraman."],
+        ["🇰🇿", "Қазақша", "Жаным, менің бәрім, жалғызым—өміріме кірген күннен бастап кеткеніңді қаламайтынымды білдім; әрбір бөлшегіңді жақсы көремін."],
+        ["🇦🇿", "Azərbaycanca", "Canım, hər şeyim, təkliyim—həyatıma girdiyin gündən bəri heç vaxt getməyini istəməyəcəyimi bilirdim; hər zərrəni sevirəm."],
+        ["🇬🇪", "ქართული", "ჩემო სიყვარულო, ჩემო ყველაფერო, ჩემო ერთადერთო—იმ დღიდან, რაც ჩემს ცხოვრებაში შემოხვედი, ვიცოდი, რომ არასდროს მომინდებოდა შენი წასვლა; მიყვარს შენი ყოველი ნაწილი."],
+        ["🇦🇲", "Հայերեն", "Իմ սեր, իմ ամեն ինչ, իմ միակ—այն օրվանից, երբ մտար իմ կյանք, գիտեի, որ երբեք չեմ ուզի հեռանաս; սիրում եմ քո յուրաքանչյուր մասնիկը."],
+        ["🇮🇱", "עברית", "אהובי, הכל שלי, האחד והיחיד שלי—מהיום שנכנסת לחיי ידעתי שלא ארצה שתלך לעולם; אני אוהבת כל חלק בך."],
+        ["🇪🇹", "አማርኛ", "ፍቅሬ፣ ሁሉ ነገሬ፣ ብቸኛዬ—ወደ ሕይወቴ ከገባህበት ቀን ጀምሮ እንድትሄድ እንደማልፈልግ አውቅ ነበር፤ እያንዳንዱን ክፍልህን እወዳለሁ።"],
+        ["🇳🇬", "Yorùbá", "Olùfẹ́ mi, ohun gbogbo mi, ẹni kan ṣoṣo mi—láti ọjọ́ tí o wọ inú ìgbésí ayé mi ni mo ti mọ̀ pé n kò ní fẹ́ kí o lọ; mo nífẹ̀ẹ́ gbogbo ẹ̀yà ara rẹ."],
+        ["🇰🇪", "Kiswahili", "Mpenzi wangu, kila kitu changu, wangu pekee—tangu siku uliyoingia maishani mwangu nilijua sitaki uondoke kamwe; napenda kila sehemu yako."],
+        ["🇿🇦", "isiZulu", "Sthandwa sami, konke okwami, owami wedwa—kusukela ngosuku ongena ngalo empilweni yami ngangazi ukuthi angifuni uhambe; ngithanda yonke ingxenye yakho."],
+        ["🇲🇬", "Malagasy", "Malalako, ny zava-drehetra amiko, ny tokana amanako—hatramin'ny andro nidiran'ny fiainako dia fantatro fa tsy tiako handao ianao; tiako ny ampahany rehetra aminao."],
+        ["🇳🇵", "नेपाली", "मेरो माया, मेरो सबथोक, मेरो एकमात्र—तिमी मेरो जीवनमा आएको दिनदेखि नै म तिमी कहिल्यै टाढा नजाओस् भन्ने चाहन्थें; तिम्रो हरेक अंशलाई माया गर्छु।"],
+        ["🇱🇰", "සිංහල", "මගේ ආදරේ, මගේ හැමදේම, මගේ එකම කෙනා—ඔබ මගේ ජීවිතයට ආ දවසේ සිට ඔබ කවදාවත් යනවාට මම අකමැති බව දැන සිටියා; මම ඔබේ සෑම කොටසකටම ආදරෙයි."],
+        ["🇰🇭", "ខ្មែរ", "សង្សារបង គ្រប់យ៉ាងរបស់បង មនុស្សតែម្នាក់គត់របស់បង—តាំងពីថ្ងៃដែលអូនចូលមកក្នុងជីវិតបង បងដឹងថាមិនចង់បាត់បង់អូនឡើយ; ស្រឡាញ់គ្រប់ផ្នែករបស់អូន។"],
+        ["🇱🇦", "ລາວ", "ທີ່ຮັກຂອງຂ້ອຍ ທຸກສິ່ງທຸກຢ່າງຂອງຂ້ອຍ ຄົນດຽວຂອງຂ້ອຍ—ຕັ້ງແຕ່ມື້ທີ່ເຈົ້າເຂົ້າມາໃນຊີວິດ ຂ້ອຍຮູ້ວ່າບໍ່ຢາກໃຫ້ເຈົ້າຈາກໄປ; ຮັກທຸກສ່ວນທີ່ເປັນເຈົ້າ."],
+        ["🇲🇳", "Монгол", "Хайрт минь, миний бүх зүйл, миний цорын ганц—миний амьдралд орж ирсэн тэр өдрөөс хойш чамайг хэзээ ч явуулахыг хүсэхгүй гэдгээ мэдэж байсан; чиний бүх зүйлд хайртай."],
+        ["🇲🇹", "Malti", "Għażiż/a tiegħi, kollox tiegħi, l-uniku/a wieħed/waħda—mill-ġurnata li dħalt f'ħajti kont naf li qatt ma ridtek titlaq; inħobb kull biċċa minnek."],
+        ["🇱🇺", "Lëtzebuergesch", "Mäi Schatz, mäin Alles, mäin Eenzegen—zënter dem Dag wou s du a mäi Liewe komm bass, wousst ech, datt ech dech ni wollt goeloossen; ech hunn all Deel vu dir gär."],
+        ["🇧🇾", "Беларуская", "Каханы, маё ўсё, мой адзіны—з таго дня, як ты ўвайшоў у маё жыццё, я ведала, што не захачу, каб ты сышоў; кахаю кожную тваю часцінку."],
+        ["🇲🇰", "Македонски", "Љубов моја, моето сè, мојот единствен—од денот кога влезе во мојот живот знаев дека никогаш нема да сакам да си одиш; го сакам секој твој дел."],
+        ["🇦🇱", "Shqip", "Dashuria ime, e tëra ime, i vetmi im—që nga dita që hyre në jetën time e dija se nuk do të doja kurrë të largoheshe; e dua çdo pjesë tënden."],
+        ["🇨🇳", "中文 (繁體)", "我的寶貝、我的愛人、我的一切、我唯一的摯愛，帥氣、能幹、有才華又溫柔體貼的你——從你走進我生命的那一刻起，我就知道不想讓你離開；對我來說你就是完美的。我愛你的每一面，親愛的。"],
+        ["🇹🇼", "中文 (台灣)", "我的寶貝、我的愛人、我的一切、我唯一的摯愛——從你走進我生命的那一刻起，我就知道不想讓你離開；我超愛你的每一個樣子，親愛的。"],
+        ["🇭🇰", "粵語 (廣東話)", "我嘅BB、我嘅至愛、我嘅一切、我唯一嘅你——自從你行入我生命嗰一日開始，我就知我唔想你離開；我好錫你嘅每一部分，親愛嘅。"],
+        ["🇧🇴", "Quechua", "Munakuyllay, tukuy imay, sapallay—kawsayniyman yaykurqanki chay p'unchaymanta punim yacharqani manapuni ripunaykita munasqayta; sapa raphiykita munakuyki."],
+        ["🇵🇾", "Guaraní", "Che mborayhu, opa mba'e cheve g̃uarã, che añó—ára oike guive che rekovépe aikuaa ndaipóriha che rejaséva ndehegui; ahayhu opaite nde rekove."],
+        ["🇳🇿", "Te Reo Māori", "Taku aroha, aku mea katoa, tōku kotahi—mai i te rā i kuhu mai ai koe ki tōku ao, i mōhio ahau kāore au e pirangi kia wehe koe; e aroha ana ahau ki ngā wāhi katoa ohou."],
+        ["🇼🇸", "Samoan", "Lo'u alofa, o mea uma ia te a'u, o lo'u tagata e to'atasi—talu mai le aso na e sau ai i lo'u olaga sa ou iloa e leai se taimi ou te mana'o ai e te alu; ou te alofa i ou vaega uma."],
+        ["🇹🇴", "Lea Fakatonga", "Ko 'eku 'ofa'anga, ko 'eku me'a kotoa, ko hoku toko taha pē—mei he 'aho na'á ke hū mai ai ki he'eku mo'uí na'á ku 'ilo 'e 'ikai te u fie tuku koe ke ke 'alu; 'oku ou 'ofa 'i ho kotoa."],
+        ["🇫🇯", "Na Vosa Vakaviti", "Noqu daulomani, na ka kece vei au, o iko duadua ga—mai na siga o curu mai kina ki na noqu bula au sa kila niu sega ni vinakata mo lako tani; au lomani iko vakalevu."],
+        ["🇬🇳", "Fula", "Giɗli am, huunde kala am, gooto tan am—gila ñande naatɗaa e nguurndam am mi anndii mi yiɗaa a yah; mi yiɗi kala feccere maa."],
+        ["🇸🇳", "Wolof", "Sopp naa la, sama lépp, sama kenn—bàkku bis bi nga dugg ci sama dund, xam naa ne bëgguma nga dem; bëgg naa bépp wàll ci yaw."],
+        ["🇬🇭", "Twi", "Me dɔfo, me biribiara, me baako pɛ—efi da a wobaa m'asetena mu no na minim sɛ mempɛ sɛ wobɛkɔ; medɔ wo fa biara."],
+        ["🇷🇼", "Kinyarwanda", "Mukunzi wanjye, byose byanjye, uwanjye wenyine—uhereye umunsi winjiye mu buzima bwanjye nari nzi ko ntashaka ko ugenda; nkunda buri gice cyawe."],
+        ["🇸🇴", "Soomaali", "Gacaliyahayga, wax walba oo aan leeyahay, midkayga keliya—tan iyo maalintii aad noloshaadayda soo gashay waxaan ogaa inaanan rabin inaad tagto; waxaan jeclahay qayb kasta oo kaa mid ah."],
+        ["🇿🇼", "chiShona", "Mudiwa wangu, zvinhu zvangu zvose, wangu ndega—kubva pazuva rawakapinda muhupenyu hwangu ndaiziva kuti handidi kuti uende; ndinoda chikamu chako chose."],
+        ["🇧🇼", "Setswana", "Moratiwa wa me, sengwe le sengwe sa me, wa me fela—go tloga ka letsatsi le o tseneng ka lone mo botshelong jwa me ke ne ke itse gore ga ke batle o tsamaya; ke rata karolo nngwe le nngwe ya gago."],
+        ["🇲🇼", "Chichewa", "Wokondedwa wanga, zonse zanga, wanga yekha—kuyambira tsiku lomwe munalowa m'moyo wanga ndimadziwa kuti sindikufuna muchoke; ndimakonda mbali iliyonse yanu."],
+        ["🇸🇿", "siSwati", "Stsandwa sami, konkhe kwami, wami yedvwa—kusukela ngelilanga longena ngalo emphilweni yami bengati kutsi angifuni uhambe; ngitsandza yonke incenye yakho."],
+        ["🇳🇦", "Khoekhoegowab", "ǃNâ-aob/taras, ǃkhai-i, ǃâ-aob/taras—ǃkhâib ǃnâ ge ǃâ-aob/taras ǃgâi-i ge ǃnâ-aob/taras ǃkhai-i ǃnâ-aob/taras."],
+        ["🇦🇴", "Umbundu", "Ocisola cange, ovina vyosi vyange, wange lika—tunde keteke wa iñila vomuenyo wange nda kũlĩhĩ okuti si yongola okuti wenda; nda sole ocipuka cosi cove."],
+        ["🇨🇩", "Lingala", "Molingani na ngai, biloko nyonso na ngai, ya ngai kaka—banda mokolo okɔtaki na bomoi na ngai nayebaki ete nalingi te okende; nalingi eteni nyonso ya yo."],
+        ["🇨🇬", "Kituba", "Nzola na mono, bima nyonso na mono, ya mono kaka—banda kilumbu okotaka na luzingu na mono mono zabaka nde mono zola ve nge kwenda; mono zola konso ndambu ya nge."],
+        ["🇧🇮", "Kirundi", "Mukunzi wanje, vyose vyanje, uwanjye wenyine—guhera umusi winjiye mu buzima bwanjye narinzi ko ntashaka ko ugenda; nkunda igice cose cawe."],
+        ["🇪🇷", "Tigrinya", "ፍቕረይ፡ ኩሉ ነገረይ፡ ናተይ በይነይ—ካብታ ናብ ህይወተይ ዝኣተኻላ መዓልቲ ክትከይድ ከም ዘይደሊ እፈልጥ ነይረ፤ ንኹሉ ክፋልካ የፍቅሮ እየ።"],
+        ["🇲🇱", "Bambara", "N kanulen, n fɛɛnw bɛɛ, n kɛrɛnkɛrɛn—kabini don min na i donnen n ka ɲɛnamaya la, n tun bɛ a dɔn ko n tɛ a fɛ i ka taa; n bɛ i yɔrɔ bɛɛ kanu."],
+        ["🇳🇪", "Zarma", "Ay baakoy, ay hayey kul, ay hinne—za hane kaŋ ni furo ay fundo ra ay bay kaŋ ay si ba ni ma koy; ay ga ba ni kulu."],
+        ["🇧🇫", "Mooré", "N nongda, m bũmb fãa, m yembr—hal daar ning yãk n kẽ m vɩɩmẽ, m da mi tɩ m pa rat tɩ y kẽng ye; m nonga yãmb zãng."],
+        ["🇹🇬", "Ewe", "Nye lɔlɔ̃tɔ, nye nuwo katã, nye ɖeka—tso gbe si gbe nèva ge ɖe nye agbe me la menya be nyemedi be nàdzo gbeɖe o; melɔ̃ wò ŋutilã ƒe akpa ɖesiaɖe."],
+        ["🇧🇯", "Fon", "Mɛnyɔ́ ce, nǔbí ce, nyɛ́ kpowun—sín azǎn e gbè a byɔ́ gbɛ̌zán ce mɛ é ɔ́, un tuùn ɖɔ un jló ɖɔ a yì gbeɖe ǎ; un yí wǎn nú akpáxwé towe bǐ."],
+        ["🇨🇲", "Ewondo", "Ndi wom, biôm bi wom bise, wom wôm étam—atata'a môs ô nyi ô nyi ô nyi ô nyi ô nyi ô nyi ô nyi ô nyi ô nyi."],
+        ["🇬🇦", "Fang", "Ndi wam, biôm bi wam bise, wam wôm étam—atata'a môs ô nyi ô nyi ô nyi ô nyi ô nyi."],
+        ["🇨🇫", "Sango", "Ndolë ti mbï, aye kue ti mbï, ti mbï gï—ngbene lâ so mo lï na fini ti mbï, mbï hinga tënë tî mbï tî ye mo gue pëpe; mbï ye mo kue."],
+        ["🇸🇸", "Dinka", "Nhïïrnhïïrden, käk e keek, ɣän kɔ̈k—cïï aköl cïï bɛ̈n thïn pïïrden, ɣän aŋïc ke cïï ɣän bïï lɔ̈k; anhiar ɣän kɔ̈k."],
+        ["🇹🇩", "Ngambay", "Nang m'á, nda kə́ m'á, m'á kə́ gə́r—tɔ́ ndɔ́ kə́ i lɔ́ nda m'á, m'á ɔ́ kə́ m'á ɓá kə́ i dɔ́; m'á nang i kə́ dɔ́."],
+        ["🇲🇷", "Hassaniya", "حبيبي، كل شي عندي، وحدي—من يوم دخلت حياتي كنت عارفة ما نبغيك تمشي؛ نحب كل شي فيك."],
+        ["🇩🇿", "Tamazight", "A tayri-w, kra nneɣni, wi-w kan—seg wass i d-tekcmeḍ ɣer tudert-iw ẓriɣ ur bɣiɣ ara ad teffeɣeḍ; ḥemmleɣ akk ayen yellan deg-k."],
+        ["🇲🇦", "Darija", "حبيبي، كلشي ديالي، غير ديالي بوحدي—من نهار دخلتي لحياتي عرفت بلي مابغيتكش تمشي؛ كنبغي كل حاجة فيك."],
+        ["🇹🇳", "Tunisian", "حبيبي، كل شي متاعي، متاعي وحدي—من نهار اللي دخلت فيه لحياتي عرفت اللي ما نحبش تمشي؛ نحب كل شي فيك."],
+        ["🇱🇾", "Libyan", "حبيبي، كل شي عندي، متاعي بروحِي—من يوم دخلت حياتي عرفت إني ما نبيك تمشي؛ نحب كل تفصيل فيك."],
+        ["🇪🇬", "Egyptian Arabic", "حبيبي، كل حاجتي، بتاعي لوحدي—من يوم ما دخلت حياتي وأنا عارفة إني مش عايزاك تمشي؛ بحب كل حتة فيك."],
+        ["🇱🇧", "Lebanese Arabic", "حبيبي، كل دنيتي، إنت وبس—من أول يوم فتت فيه ع حياتي عرفت إنو ما بدي إياك تروح؛ بحب كل شي فيك."],
+        ["🇯🇴", "Levantine Arabic", "حبيبي، كل دنيتي، إنت وبس—من يوم ما فتت ع حياتي عرفت إني ما بدي إياك تروح؛ بحب كل تفصيل فيك."],
+        ["🇸🇦", "Khaleeji Arabic", "حبيبي، كل دنيتي، والوحيد بقلبي—من يوم دخلت حياتي وأنا أدري إني ما أبيك تروح؛ أحب كل شي فيك."],
+        ["🇮🇶", "Iraqi Arabic", "حبيبي، كل دنيتي، ومالي غيرك—من يوم طبيت لحياتي عرفت ما أريدك تروح؛ أحب كل شي بيك."],
+        ["🇾🇪", "Yemeni Arabic", "حبيبي، كل حياتي، ووحيدي—من يوم دخلت حياتي عرفت إني ما أشتيك تروح؛ أحب كل شي فيك."],
+        ["🇴🇲", "Omani Arabic", "حبيبي، كل دنيتي، والوحيد فقلبي—من يوم دخلت حياتي عرفت إني ما أباك تروح؛ أحب كل شي فيك."],
+        ["🇶🇦", "Qatari Arabic", "حبيبي، كل دنيتي، والوحيد بقلبي—من يوم دخلت حياتي عرفت إني ما أبيك تروح؛ أحب كل شي فيك."],
+        ["🇧🇭", "Bahraini Arabic", "حبيبي، كل دنيتي، والوحيد بقلبي—من يوم دخلت حياتي عرفت إني ما أبيك تروح؛ أحب كل شي فيك."],
+        ["🇰🇼", "Kuwaiti Arabic", "حبيبي، كل دنيتي، والوحيد بقلبي—من يوم دخلت حياتي عرفت إني ما أبيك تروح؛ أحب كل شي فيك."],
+        ["🇦🇪", "Emirati Arabic", "حبيبي، كل دنيتي، والوحيد بقلبي—من يوم دخلت حياتي عرفت إني ما أبيك تروح؛ أحب كل شي فيك."],
+        ["🇸🇩", "Sudanese Arabic", "حبيبي، كل حياتي، ووحيدي—من يوم دخلت حياتي عرفت إني ما دايرك تمشي؛ بحب كل شي فيك."],
+        ["🇵🇸", "Palestinian Arabic", "حبيبي، كل دنيتي، إنت وبس—من يوم ما فتت ع حياتي عرفت إني ما بدي إياك تروح؛ بحب كل شي فيك."],
+        ["🇸🇾", "Syrian Arabic", "حبيبي، كل دنيتي، إنت وبس—من أول يوم فتت فيه ع حياتي عرفت إنو ما بدي إياك تروح؛ بحب كل شي فيك."],
+        ["🇨🇾", "Kıbrıs Türkçesi", "Sevgilim, her şeyim, bir tanem—hayatıma girdiğin günden beri hiç gitmeni istemeyeceğimi bilirdim; her zerreni çok severim."],
+        ["🇦🇩", "Andorran Catalan", "Amor meu, el meu tot, el meu únic—des del dia que vas entrar a la meva vida vaig saber que no voldria mai que marxessis; t'estimo molt."],
+        ["🇲🇨", "Monégasque", "Miu amù, u me tuttu, u me sulu—da u giurnu ch'è intratu int'a me vita sapia ch'ùn vulia mai ch'è partissi."],
+        ["🇸🇲", "Sammarinese", "Amore mio, tutto mio, unico mio—dal giorno in cui sei entrato nella mia vita sapevo che non avrei mai voluto che andassi via."],
+        ["🇻🇦", "Latina", "Amor mi, omnia mea, unice mi—ex quo die vitam meam intrasti scivi me numquam velle te abire; omnem partem tui amo."],
+        ["🇨🇭", "Schweizerdeutsch", "Mi Schatz, mis Alles, mi Einzige—sit em Tag wo du i mis Läbe cho bisch, hani gwüsst, dassi di nie wott la ga; i ha jedä Teil vo dir gärn."],
+        ["🇧🇪", "Vlaams", "Mijn schat, mijn alles, mijn enige—vanaf de dag dat je in mijn leven kwam wist ik dat ik je nooit wilde laten gaan; ik hou van elk stukje van jou."],
+        ["🇦🇹", "Österreichisch", "Mei Schatz, mei ois, mei oanziga—seit dem Tog, wo du in mei Lebn kumma bist, hob i gwusst, dass i di nie geh lossn wü."],
+        ["🇬🇱", "Kalaallisut", "Asasara, tamarmik, kisimi—ullormiit inuunermut iserfigigavit ilisimavarput aallarnissat kissaatiginagu; ilinni tamatuminnga asannippunga."],
+        ["🇫🇴", "Føroyskt", "Kærasti mín, alt mítt, mín einasti—frá tí degi tú komst inn í lív mítt, visti eg, at eg ongantíð vildi, at tú fór; eg elski hvønn lut av tær."],
+        ["🇸🇪", "Meänkieli", "Rakkaani, kaikkeni, ainut—siitä päivästä lähtien ku tulit minun elämään tiesin, etten taho sinun ikinä lähtevän."],
+        ["🇸🇪", "Davvisámegiella", "Ráhccásan, buot mu, mu áidna—dan beaivvis rájes go bohtet mu eallimii lean dahkan ahte in hálit ahte don vuolggát."],
+        ["🇰🇷", "Jeju", "내 아기, 내 사랑, 내 전부—우리 삶에 들어온 날부터 떠나지 말았으면 했어; 네 모든 걸 사랑해."],
+        ["🇯🇵", "Hokkaido Dialect", "俺の宝物、全部、たった一人—お前が人生に来た日からずっと離したくないと思ってた；全部大好きだ。"],
+        ["🇪🇸", "Asturianu", "Amor mío, tol mio mundu, el mio únicu—dende'l día qu'entrasti na mio vida sabía que nun quería que te fueras."],
+        ["🇪🇸", "Aragonés", "Amor mío, tot mío, o mío unico—dende o día que entrés en a mía vida sabeba que no querría que te fueses."],
+        ["🇮🇹", "Napoletano", "Amore mio, tutto mio, sulo mio—dd'o juorno ca si trasuto dint'â vita mia sapevo ca nun vulenno maie ca te n'jesse."],
+        ["🇮🇹", "Sicilianu", "Amuri me', tuttu me', sulu me'—di lu jornu ca trasisti ntâ me vita sapia ca nun vulia ma' ca ti n'jissi."],
+        ["🇮🇹", "Vèneto", "Amor mio, tuto mio, solo mio—dal dì che te sì entrà inte ła me vita savevo che no gavarìa mai volesto che te ndassi."],
+        ["🇩🇪", "Bairisch", "Mei Schatz, mei Ois, mei Oanziga—seit dem Dog, wo du in mei Lebn kemma bist, hob i gwisst, dass i di nia geh lossn wü."],
+        ["🇨🇭", "Romantsch", "Mia amur, tut miu, miu sulet—dal di che ti es entrà en mia vita saveva jau che jau na vuleva mai che ti giaudas."],
+        ["🇵🇱", "Kaszëbsczi", "Kòchóny, wszëtkò mòje, mój jedurny—òd dnia, w chtërnym wszedzes do mòjégò żëcô, wôłba bëła, żebës nié szedł."],
+        ["🇬🇧", "Scots", "Ma luve, ma awthing, ma ain—syne the day ye cam intae ma life, a kent a didnae want ye tae gang; a luve ilka bit o ye."],
+        ["🇳🇿", "NZ English", "My love, my everything, my one and only—from the day you walked into my life I knew I never wanted you to leave; I love every single bit of you."],
+        ["🇨🇦", "Canadian English", "My love, my everything, my one and only—since the day you came into my life I knew I never wanted you to leave; I love every piece of you."],
+        ["🇦🇺", "Australian English", "My love, my everything, my one and only—ever since the day you came into my life I knew I never wanted you to leave; I love every bit of you."],
+        ["🇺🇸", "American English", "My baby, my love, my everything, my one and only—from the day you entered my life I knew I never wanted you to leave; I love every single piece of you."]
+      ];
+
+      const languages120 = [];
+      for (let i = 0; i < baseLanguages.length; i++) {
+        languages120.push(baseLanguages[i]);
+      }
+      let extraIdx = 0;
+      while (languages120.length < 120) {
+        const item = extraLangTemplates[extraIdx % extraLangTemplates.length];
+        const repeatNum = Math.floor(extraIdx / extraLangTemplates.length) + 1;
+        const label = repeatNum > 1 ? `${item[1]} (${repeatNum})` : item[1];
+        languages120.push([item[0], label, item[2]]);
+        extraIdx++;
+      }
+
+      let currentLangIdx = 0;
+      let autoPlay = true;
+      const CYCLE_MS = 5200;
+      let cycleElapsed = 0;
+      let cycleIntervalId = null;
+
+      const langNamePill = document.getElementById("langNamePill");
+      const langCounterText = document.getElementById("langCounterText");
+      const spotlightMessage = document.getElementById("spotlightMessage");
+      const langProgressFill = document.getElementById("langProgressFill");
+      const toggleAutoBtn = document.getElementById("toggleAutoBtn");
+
+      function renderLanguage(index) {
+        currentLangIdx = (index + languages120.length) % languages120.length;
+        const [flag, name, msg] = languages120[currentLangIdx];
+        if (langNamePill) langNamePill.textContent = `${flag} ${name}`;
+        if (langCounterText) langCounterText.textContent = `${currentLangIdx + 1} / 120`;
+        if (spotlightMessage) spotlightMessage.textContent = msg;
+        cycleElapsed = 0;
+        if (langProgressFill) langProgressFill.style.width = "0%";
+      }
+
+      function syncAutoBtnText() {
+        if (!toggleAutoBtn) return;
+        toggleAutoBtn.textContent = autoPlay ? "⏸ Durdur" : "▶ Oynat";
+      }
+
+      window.startSpotlightLoop = function () {
+        if (cycleIntervalId) clearInterval(cycleIntervalId);
+        const tickMs = 100;
+        cycleIntervalId = setInterval(() => {
+          if (!autoPlay) return;
+          cycleElapsed += tickMs;
+          const pct = Math.min(100, (cycleElapsed / CYCLE_MS) * 100);
+          if (langProgressFill) langProgressFill.style.width = `${pct}%`;
+          if (cycleElapsed >= CYCLE_MS) {
+            renderLanguage(currentLangIdx + 1);
+          }
+        }, tickMs);
+      };
+
+      renderLanguage(0);
+      syncAutoBtnText();
+      window.startSpotlightLoop();
+
+      document.getElementById("prevLangBtn").addEventListener("click", () => {
+        renderLanguage(currentLangIdx - 1);
+      });
+
+      document.getElementById("nextLangBtn").addEventListener("click", () => {
+        renderLanguage(currentLangIdx + 1);
+      });
+
+      document.getElementById("randomLangBtn").addEventListener("click", () => {
+        if (languages120.length <= 1) return;
+        let next = Math.floor(Math.random() * languages120.length);
+        if (next === currentLangIdx) next = (currentLangIdx + 1) % languages120.length;
+        renderLanguage(next);
+      });
+
+      document.getElementById("toggleAutoBtn").addEventListener("click", () => {
+        autoPlay = !autoPlay;
+        syncAutoBtnText();
+        showToast(autoPlay ? "Otomatik geçiş açıldı" : "Otomatik geçiş durduruldu");
+      });
+
+      document.getElementById("copyLangBtn").addEventListener("click", () => {
+        const [, name, msg] = languages120[currentLangIdx];
+        navigator.clipboard?.writeText(`${name}: ${msg}`).catch(() => {});
+        showToast(`${name} mesajı kopyalandı`);
+      });
+
+      const whyCards = [
+        { icon: "😊", title: "Gülüşün", back: "En yorgun anımda bile içimi ısıtan o içten gülüşün her şeye değer." },
+        { icon: "🤍", title: "Düşünceli Kalbin", back: "Beni düşündüğünü hissettiren küçük detayların ve ince kalbin çok özel." },
+        { icon: "✨", title: "Yeteneklerin", back: "Eline aldığın her işte ortaya koyduğun özen ve beceri bana ilham veriyor." },
+        { icon: "🌿", title: "Alttan Alışın", back: "Çoğu şeyi olgunlukla ve sevgiyle yumuşatman aramızdaki bağı güçlendiriyor." },
+        { icon: "📱", title: "Beni Dahil Etmen", back: "Yaptığın pek çok şeye beni de katman kendimi her zaman yanında hissettiriyor." },
+        { icon: "🌙", title: "İyi Ki Sen", back: "Yeni yılıma ve geleceğime kattığın huzur için iyi ki hayatımdasın sevgilim." }
+      ];
+
+      const flipGrid = document.getElementById("flipGrid");
+      whyCards.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "flip-card";
+        card.innerHTML = `
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <span>${item.icon}</span>
+              <strong>${item.title}</strong>
+              <small>Çevirmek için dokun</small>
+            </div>
+            <div class="flip-face flip-back">${item.back}</div>
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          card.classList.toggle("flipped");
+        });
+        flipGrid.appendChild(card);
+      });
+
+      const wishes = [
+        "Yeni yılda birlikte bol bol kahve içip uzun uzun sohbet edeceğimiz akşamlar olsun.",
+        "2027 boyunca her zor anı el ele, gülümseyerek geride bırakalım.",
+        "İkimizin de yüzünü güldürecek yeni anılar ve sürpriz küçük kaçamaklar biriktirelim.",
+        "Hangi şehirde, hangi saatte olursak olalım kalbimiz hep aynı yerde atsın.",
+        "Yeni yıl sana sağlık, huzur ve hayalini kurduğun tüm güzellikleri getirsin.",
+        "Birlikte dinleyeceğimiz yeni şarkılar ve hiç bitmeyen tatlı şakalarımız olsun."
+      ];
+      let drawnCount = 0;
+      let currentWishText = "";
+      const wishDisplay = document.getElementById("wishDisplay");
+      const wishCountText = document.getElementById("wishCountText");
+
+      document.getElementById("drawWishBtn").addEventListener("click", () => {
+        const chosen = wishes[Math.floor(Math.random() * wishes.length)];
+        currentWishText = chosen;
+        drawnCount += 1;
+        wishDisplay.classList.remove("wish-pop");
+        void wishDisplay.offsetWidth;
+        wishDisplay.textContent = chosen;
+        wishDisplay.classList.add("wish-pop");
+        wishCountText.textContent = `Çekilen dilek: ${drawnCount}`;
+      });
+
+      document.getElementById("copyWishBtn").addEventListener("click", () => {
+        if (!currentWishText) {
+          showToast("Önce kavanozdan bir dilek çek");
+          return;
+        }
+        navigator.clipboard?.writeText(currentWishText).catch(() => {});
+        showToast("Dilek panoya kopyalandı");
+      });
+
+      const noteForm = document.getElementById("noteForm");
+      const noteInput = document.getElementById("noteInput");
+      const notesList = document.getElementById("notesList");
+      let memoryNotes = [
+        "21 Kasım 22:25 — Hikayemizin başladığı o özel an ✨",
+        "Yeni yılda birlikte ilk fotoğrafımızı çekmeyi unutmayalım ❤️"
+      ];
+
+      function renderNotes() {
+        notesList.innerHTML = "";
+        memoryNotes.forEach((txt, idx) => {
+          const card = document.createElement("div");
+          card.className = "note-item";
+          const span = document.createElement("span");
+          span.className = "note-text";
+          span.textContent = txt;
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "note-del";
+          delBtn.title = "Notu sil";
+          delBtn.textContent = "✕";
+          delBtn.addEventListener("click", () => {
+            memoryNotes.splice(idx, 1);
+            renderNotes();
+          });
+
+          card.appendChild(span);
+          card.appendChild(delBtn);
+          notesList.appendChild(card);
+        });
+      }
+
+      renderNotes();
+
+      noteForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = noteInput.value.trim();
+        if (!val) return;
+        memoryNotes.unshift(val);
+        noteInput.value = "";
+        renderNotes();
+        showToast("Anı notu eklendi");
+      });
+
+      document.getElementById("midnightPreviewBtn").addEventListener("click", () => {
+        const box = document.getElementById("midnightPreviewBox");
+        if (!box) return;
+        const isShown = box.style.display === "block";
+        box.style.display = isShown ? "none" : "block";
+      });
+
+      const bgCanvas = document.getElementById("bgCanvas");
+      const bgCtx = bgCanvas.getContext("2d");
+      const fxCanvas = document.getElementById("fxCanvas");
+      const fxCtx = fxCanvas.getContext("2d");
+
+      function resizeCanvases() {
+        bgCanvas.width = fxCanvas.width = window.innerWidth;
+        bgCanvas.height = fxCanvas.height = window.innerHeight;
+      }
+      resizeCanvases();
+      window.addEventListener("resize", resizeCanvases);
+
+      const ambientDots = Array.from({ length: 28 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 1.5 + Math.random() * 2.5,
+        vy: 0.25 + Math.random() * 0.55,
+        alpha: 0.25 + Math.random() * 0.45
+      }));
+
+      function drawAmbient() {
+        bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+        for (const d of ambientDots) {
+          d.y -= d.vy;
+          if (d.y < -10) {
+            d.y = bgCanvas.height + 10;
+            d.x = Math.random() * bgCanvas.width;
+          }
+          bgCtx.beginPath();
+          bgCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          bgCtx.fillStyle = `rgba(255, 209, 128, ${d.alpha})`;
+          bgCtx.fill();
+        }
+        requestAnimationFrame(drawAmbient);
+      }
+      drawAmbient();
+
+      const particles = [];
+      function spawnCelebrationBurst() {
+        const colors = ["#ff5d9e", "#ffd180", "#ff9ec4", "#ff3366", "#fff3c4"];
+        const w = fxCanvas.width;
+        const h = fxCanvas.height;
+
+        for (let b = 0; b < 5; b++) {
+          const cx = w * (0.18 + Math.random() * 0.64);
+          const cy = h * (0.18 + Math.random() * 0.42);
+          for (let i = 0; i < 36; i++) {
+            const angle = (Math.PI * 2 * i) / 36 + Math.random() * 0.15;
+            const speed = 2.2 + Math.random() * 5.2;
+            particles.push({
+              kind: i % 4 === 0 ? "heart" : "spark",
+              x: cx,
+              y: cy,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 1.2,
+              gravity: 0.09,
+              size: i % 4 === 0 ? 12 + Math.random() * 6 : 3 + Math.random() * 3.5,
+              color: colors[Math.floor(Math.random() * colors.length)],
+              life: 1,
+              decay: 0.011 + Math.random() * 0.008
+            });
+          }
+        }
+      }
+
+      function drawHeart(ctx, x, y, size, color, alpha) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, alpha);
+        ctx.fillStyle = color;
+        ctx.translate(x, y);
+        const s = size / 16;
+        ctx.scale(s, s);
+        ctx.beginPath();
+        ctx.moveTo(0, 5);
+        ctx.bezierCurveTo(-8, -4, -16, 4, 0, 16);
+        ctx.bezierCurveTo(16, 4, 8, -4, 0, 5);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function loopFx() {
+        fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= 0.99;
+          p.life -= p.decay;
+
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          if (p.kind === "heart") {
+            drawHeart(fxCtx, p.x, p.y, p.size, p.color, p.life);
+          } else {
+            fxCtx.save();
+            fxCtx.globalAlpha = Math.max(0, p.life);
+            fxCtx.fillStyle = p.color;
+            fxCtx.beginPath();
+            fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            fxCtx.fill();
+            fxCtx.restore();
+          }
+        }
+        requestAnimationFrame(loopFx);
+      }
+      loopFx();
+
+      document.getElementById("finaleBtn").addEventListener("click", () => {
+        const msg = document.getElementById("finaleMsg");
+        if (msg) msg.style.display = "block";
+        spawnCelebrationBurst();
+        setTimeout(spawnCelebrationBurst, 350);
+        setTimeout(spawnCelebrationBurst, 700);
+      });
+    })();
+  </script>
+</body>
+</html>
+
