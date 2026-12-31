@@ -1,0 +1,327 @@
+﻿Yeni Yılım & 120 Dilde Aşkım
+    • { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { min-height: 100%; font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif; background: radial-gradient(circle at 20% 15%, #3d1129 0%, var(--bg-mid) 45%, var(--bg-dark) 100%); color: var(--text); overflow-x: hidden; }
+
+#bgCanvas, #fxCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none !important; z-index: 1 !important; }
+
+.corner-cat { position: fixed; width: 68px; height: 68px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255, 209, 128, 0.55); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); pointer-events: none !important; z-index: 1 !important; opacity: 0.9; }
+
+.corner-cat.top-left { top: 14px; left: 14px; }
+
+.corner-cat.top-right { top: 14px; right: 14px; }
+
+.corner-cat.bottom-left { bottom: 14px; left: 14px; }
+
+.corner-cat.bottom-right { bottom: 14px; right: 14px; }
+
+#letterScreen { position: relative; z-index: 9999 !important; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 18px 56px; text-align: center; }
+
+.top-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: #2e0d20; border: 1px solid rgba(255, 209, 128, 0.45); color: var(--gold); font-size: 0.9rem; margin-bottom: 22px; }
+
+#envelopeWrapper { position: relative; z-index: 9999 !important; width: min(340px, 86vw); cursor: pointer; user-select: none; transition: transform 0.25s ease; }
+
+#envelopeWrapper:hover { transform: translateY(-4px) scale(1.015); }
+
+.peeking-cat { display: block; width: 96px; height: 96px; object-fit: cover; border-radius: 26px; margin: 0 auto -18px; border: 3px solid var(--gold); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); position: relative; z-index: 2; pointer-events: none; }
+
+.envelope-box { position: relative; z-index: 3; background: linear-gradient(155deg, #5c1638 0%, #3a0c23 100%); border: 1.5px solid rgba(255, 209, 128, 0.45); border-radius: 24px; padding: 36px 24px 28px; box-shadow: var(--shadow); }
+
+.wax-seal { width: 58px; height: 58px; margin: 0 auto 14px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #ff8cb8, #c81d58); border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 8px 20px rgba(200, 29, 88, 0.45); }
+
+.envelope-title { font-size: 1.35rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+
+.envelope-hint { font-size: 0.95rem; color: var(--muted); }
+
+#openLetterBtn { position: relative; z-index: 9999 !important; margin-top: 22px; padding: 14px 28px; font-size: 1.05rem; font-weight: 700; color: #210713 !important; background: linear-gradient(135deg, var(--gold), var(--rose-soft)) !important; opacity: 1 !important; border: none; border-radius: 999px; cursor: pointer; box-shadow: 0 12px 30px rgba(255, 93, 158, 0.35); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+
+#openLetterBtn:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(255, 93, 158, 0.5); }
+
+#letterModal { display: none; position: relative; z-index: 9999 !important; width: min(540px, 92vw); margin-top: 24px; background: #220917; border: 1.5px solid rgba(255, 209, 128, 0.55); border-radius: 26px; padding: 28px 24px; box-shadow: var(--shadow); animation: popIn 0.32s ease; }
+
+@keyframes popIn { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+.letter-heading { font-size: 1.2rem; color: var(--gold); margin-bottom: 14px; font-weight: 700; }
+
+.letter-body { font-size: 1.15rem; line-height: 1.7; color: var(--text); margin-bottom: 24px; }
+
+#enterRoomBtn { position: relative; z-index: 9999 !important; width: 100%; padding: 15px 24px; font-size: 1.08rem; font-weight: 700; color: #fff !important; background: linear-gradient(135deg, #ff3d8b, #b51758) !important; opacity: 1 !important; border: 1px solid rgba(255, 209, 128, 0.45); border-radius: 16px; cursor: pointer; box-shadow: 0 12px 28px rgba(255, 61, 139, 0.4); transition: transform 0.2s ease; }
+
+#enterRoomBtn:hover { transform: translateY(-2px); }
+
+#roomScreen { display: none; position: relative; z-index: 10; max-width: 860px; margin: 0 auto; padding: 36px 18px 96px; }
+
+.hero-card { background: linear-gradient(145deg, #4b1230, #2b0a1c); border: 1.5px solid rgba(255, 209, 128, 0.45); border-radius: 28px; padding: 28px 24px; box-shadow: var(--shadow); text-align: center; margin-bottom: 24px; }
+
+.hero-quote { font-size: clamp(1.1rem, 2.5vw, 1.35rem); line-height: 1.75; font-weight: 600; color: var(--text); }
+
+.room-actions-top { display: flex; justify-content: center; margin-top: 18px; }
+
+#reopenLetterBtn { position: relative; z-index: 9999 !important; padding: 10px 18px; border-radius: 999px; border: 1px solid rgba(255, 209, 128, 0.45); background-color: #3a0c23 !important; opacity: 1 !important; color: var(--gold); font-weight: 600; cursor: pointer; transition: background 0.2s ease, transform 0.2s ease; }
+
+#reopenLetterBtn:hover { background-color: #4d1130 !important; transform: translateY(-1px); }
+
+.section-card { background: #240918; border: 1px solid var(--glass-border); border-radius: 26px; padding: 24px 20px; margin-bottom: 24px; box-shadow: var(--shadow); }
+
+.section-title { font-size: 1.35rem; color: var(--gold); margin-bottom: 8px; text-align: center; }
+
+.section-sub { font-size: 0.95rem; color: var(--muted); text-align: center; margin-bottom: 18px; }
+
+.timer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+.time-box { background: #17050f; border: 1px solid rgba(255, 209, 128, 0.28); border-radius: 18px; padding: 16px 8px; text-align: center; }
+
+.time-val { font-size: clamp(1.4rem, 4vw, 2.2rem); font-weight: 800; color: var(--rose-soft); font-variant-numeric: tabular-nums; }
+
+.time-lbl { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+
+.lang-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+
+.lang-pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: #47112e; border: 1px solid rgba(255, 209, 128, 0.4); font-weight: 700; color: var(--gold); font-size: 0.95rem; }
+
+.lang-counter { font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.progress-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; margin-bottom: 16px; }
+
+.progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--rose), var(--gold)); transition: width 0.25s linear; }
+
+.spotlight-msg { min-height: 150px; padding: 20px; border-radius: 20px; background: #17050f; border: 1px solid rgba(255, 255, 255, 0.14); font-size: 1.08rem; line-height: 1.75; color: var(--text); margin-bottom: 16px; }
+
+.spotlight-controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+.btn-soft { padding: 10px 16px; border-radius: 12px; border: 1px solid rgba(255, 209, 128, 0.35); background-color: #3a0c23 !important; opacity: 1 !important; color: var(--text) !important; font-weight: 600; cursor: pointer; transition: background 0.2s ease, transform 0.15s ease; }
+
+.btn-soft:hover { background-color: #4f1231 !important; transform: translateY(-1px); }
+
+.btn-primary { padding: 11px 20px; border-radius: 12px; border: none; background: linear-gradient(135deg, var(--gold), var(--rose-soft)) !important; opacity: 1 !important; color: #220714 !important; font-weight: 700; cursor: pointer; transition: transform 0.15s ease; }
+
+.btn-primary:hover { transform: translateY(-1px); }
+
+.flip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+
+.flip-card { perspective: 1000px; height: 168px; cursor: pointer; }
+
+.flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); transform-style: preserve-3d; }
+
+.flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+
+.flip-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid rgba(255, 209, 128, 0.35); }
+
+.flip-front { background: linear-gradient(150deg, #4b1230, #2b0a1c); }
+
+.flip-front span { font-size: 1.6rem; margin-bottom: 8px; }
+
+.flip-front strong { font-size: 1.05rem; color: var(--gold); }
+
+.flip-front small { margin-top: 6px; font-size: 0.8rem; color: var(--muted); }
+
+.flip-back { background: linear-gradient(150deg, #571836, #1c0814); transform: rotateY(180deg); font-size: 0.98rem; line-height: 1.55; color: var(--text); }
+
+.jar-stage { text-align: center; }
+
+.jar-visual { width: 112px; height: 132px; margin: 0 auto 16px; border-radius: 24px 24px 34px 34px; border: 2px solid rgba(255, 209, 128, 0.65); background: linear-gradient(180deg, #3c1028 0%, #58163a 100%); position: relative; display: flex; align-items: center; justify-content: center; font-size: 2.6rem; box-shadow: inset 0 0 24px rgba(255, 209, 128, 0.2), 0 12px 28px rgba(0, 0, 0, 0.35); }
+
+.jar-visual::before { content: ""; position: absolute; top: -12px; width: 78px; height: 14px; border-radius: 8px; background: linear-gradient(90deg, #d89b3c, var(--gold)); }
+
+.wish-display { min-height: 92px; padding: 18px; border-radius: 18px; background: #17050f; border: 1px solid rgba(255, 209, 128, 0.28); font-size: 1.05rem; line-height: 1.65; margin-bottom: 14px; }
+
+.wish-pop { animation: popIn 0.3s ease; }
+
+.wish-footer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }
+
+.wish-count { font-size: 0.9rem; color: var(--gold); font-weight: 600; }
+
+.note-form { display: flex; gap: 10px; margin-bottom: 16px; }
+
+.note-input { flex: 1; padding: 12px 16px; border-radius: 14px; border: 1px solid rgba(255, 209, 128, 0.35); background: #17050f; color: var(--text); font-size: 0.98rem; outline: none; }
+
+.note-input::placeholder { color: rgba(255, 247, 250, 0.55); }
+
+.notes-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+
+.note-item { background: #17050f; border: 1px solid rgba(255, 209, 128, 0.28); border-radius: 16px; padding: 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; animation: popIn 0.25s ease; }
+
+.note-text { font-size: 0.95rem; line-height: 1.5; word-break: break-word; }
+
+.note-del { background: transparent; border: none; color: var(--rose-soft); font-size: 1rem; cursor: pointer; padding: 2px 6px; }
+
+.midnight-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+
+.midnight-box { background: #17050f; border: 1px solid rgba(255, 209, 128, 0.25); border-radius: 16px; padding: 12px 6px; text-align: center; }
+
+.midnight-num { font-size: 1.45rem; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
+
+.midnight-lbl { font-size: 0.8rem; color: var(--muted); }
+
+#midnightPreviewBox { display: none; margin-top: 14px; padding: 18px; border-radius: 18px; background: linear-gradient(135deg, #4b1230, #2b0a1c); border: 1px solid var(--gold); text-align: center; line-height: 1.7; animation: popIn 0.3s ease; }
+
+.finale-box { text-align: center; padding: 28px 20px; }
+
+#finaleBtn { padding: 16px 32px; font-size: 1.15rem; font-weight: 800; color: #210713 !important; background: linear-gradient(135deg, var(--gold), #ff85b8) !important; opacity: 1 !important; border: none; border-radius: 999px; cursor: pointer; box-shadow: 0 14px 36px rgba(255, 209, 128, 0.35); transition: transform 0.2s ease; }
+
+#finaleBtn:hover { transform: translateY(-2px) scale(1.02); }
+
+#finaleMsg { display: none; margin-top: 18px; font-size: 1.15rem; line-height: 1.7; color: var(--gold); font-weight: 700; animation: popIn 0.35s ease; }
+
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); background: #190611; color: var(--gold); border: 1px solid var(--gold); padding: 10px 20px; border-radius: 999px; font-size: 0.92rem; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 10000; }
+
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 560px) { .timer-grid, .midnight-grid { grid-template-columns: repeat(2, 1fr); }
+
+.note-form {
+  flex-direction: column;
+}
+
+.corner-cat {
+  width: 52px;
+  height: 52px;
+}
+
+} 
+
+✨ Yeni Yıl Özel Mektubu ✨
+
+<div id="envelopeWrapper" onclick="openLetter()">
+  <img class="peeking-cat" alt="Zarfın arkasından bakan sevimli kedi" />
+  <div class="envelope-box">
+    <div class="wax-seal">💌</div>
+    <div class="envelope-title">Sana Bir Yeni Yıl Mektubum Var</div>
+    <div class="envelope-hint">Zarfa dokun ya da aşağıdaki butona bas</div>
+  </div>
+</div>
+
+<button id="openLetterBtn" type="button" onclick="openLetter()">Mektubu Aç 💌</button>
+
+<div id="letterModal">
+  <div class="letter-heading">Yeni Yılım İçin Tek Dileğim</div>
+  <p class="letter-body">
+    yeni yılıma benle girip, devamındaki yıllarımı güzelleştirmek istemez misin sevgilim?
+  </p>
+  <button id="enterRoomBtn" type="button" onclick="enterRoom()">Odaya Gir ❤️</button>
+</div>
+pek belli edemiyorum özür dilerim ama seni herşeyden, herkesten fazla seviyorum, beni sevdiğin bana değer verdiğin icinde mutluyum iyiki benimlesin iyiki O gün bana açılmışsın sevgilim
+💌 Mektubu Tekrar Aç
+
+<section class="section-card">
+  <h2 class="section-title">Birlikte Geçen Zamanımız</h2>
+  <p class="section-sub">21 Kasım 2026, saat 22:25’ten beri her saniye</p>
+  <div class="timer-grid">
+    <div class="time-box">
+      <div class="time-val" id="daysVal">0</div>
+      <div class="time-lbl">Gün</div>
+    </div>
+    <div class="time-box">
+      <div class="time-val" id="hoursVal">00</div>
+      <div class="time-lbl">Saat</div>
+    </div>
+    <div class="time-box">
+      <div class="time-val" id="minsVal">00</div>
+      <div class="time-lbl">Dakika</div>
+    </div>
+    <div class="time-box">
+      <div class="time-val" id="secsVal">00</div>
+      <div class="time-lbl">Saniye</div>
+    </div>
+  </div>
+</section>
+
+<section class="section-card" aria-live="polite">
+  <h2 class="section-title">120 Dilde Kalbimdeki Sen</h2>
+  <p class="section-sub">Tek tek otomatik akan özel mesaj kartı</p>
+
+  <div class="lang-meta">
+    <span class="lang-pill" id="langNamePill">🇹🇷 Türkçe</span>
+    <span class="lang-counter" id="langCounterText">1 / 120</span>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="langProgressFill"></div>
+  </div>
+
+  <div class="spotlight-msg" id="spotlightMessage"></div>
+
+  <div class="spotlight-controls">
+    <button class="btn-soft" type="button" id="prevLangBtn">⏮ Önceki</button>
+    <button class="btn-primary" type="button" id="toggleAutoBtn">⏸ Durdur</button>
+    <button class="btn-soft" type="button" id="nextLangBtn">Sonraki ⏭</button>
+    <button class="btn-soft" type="button" id="randomLangBtn">🎲 Rastgele</button>
+    <button class="btn-soft" type="button" id="copyLangBtn">📋 Kopyala</button>
+  </div>
+</section>
+
+<section class="section-card">
+  <h2 class="section-title">Neden Sen?</h2>
+  <p class="section-sub">Kartlara dokunarak arkasını çevirebilirsin</p>
+  <div class="flip-grid" id="flipGrid"></div>
+</section>
+
+<section class="section-card">
+  <h2 class="section-title">Yeni Yıl Dilek Kavanozu</h2>
+  <p class="section-sub">Yeni yıl için kavanozdan tatlı bir dilek çek</p>
+  <div class="jar-stage">
+    <div class="jar-visual">🫙</div>
+    <div class="wish-display" id="wishDisplay">
+      Kavanozdaki ilk dileği çekmek için aşağıdaki butona dokun ✨
+    </div>
+    <button class="btn-primary" type="button" id="drawWishBtn">Yeni Dilek Çek ✨</button>
+    <div class="wish-footer-row">
+      <span class="wish-count" id="wishCountText">Çekilen dilek: 0</span>
+      <button class="btn-soft" type="button" id="copyWishBtn">📋 Dileği Kopyala</button>
+    </div>
+  </div>
+</section>
+
+<section class="section-card">
+  <h2 class="section-title">Küçük Anı Notları</h2>
+  <p class="section-sub">Aklına gelen tatlı bir anıyı veya planı buraya not al</p>
+  <form class="note-form" id="noteForm">
+    <input
+      class="note-input"
+      type="text"
+      id="noteInput"
+      maxlength="180"
+      placeholder="Örn: İlk kahvemiz, yılbaşı gecesi planımız..."
+      autocomplete="off"
+    />
+    <button class="btn-primary" type="submit">Not Ekle</button>
+  </form>
+  <div class="notes-list" id="notesList"></div>
+</section>
+
+<section class="section-card">
+  <h2 class="section-title">Gece Yarısı Sürprizi</h2>
+  <p class="section-sub">31 Aralık 2026 gece yarısına (00:00) kalan süre</p>
+  <div class="midnight-grid">
+    <div class="midnight-box">
+      <div class="midnight-num" id="mDays">00</div>
+      <div class="midnight-lbl">Gün</div>
+    </div>
+    <div class="midnight-box">
+      <div class="midnight-num" id="mHours">00</div>
+      <div class="midnight-lbl">Saat</div>
+    </div>
+    <div class="midnight-box">
+      <div class="midnight-num" id="mMins">00</div>
+      <div class="midnight-lbl">Dakika</div>
+    </div>
+    <div class="midnight-box">
+      <div class="midnight-num" id="mSecs">00</div>
+      <div class="midnight-lbl">Saniye</div>
+    </div>
+  </div>
+  <div style="text-align: center;">
+    <button class="btn-soft" type="button" id="midnightPreviewBtn">Gece Yarısı Mesajını Önizle ✨</button>
+  </div>
+  <div id="midnightPreviewBox">
+    Saat 00:00 vurduğunda yeni yılın ilk saniyesinde de ilk düşüncem yine sen olacaksın. Yeni yıl bize sağlık, huzur ve daha nice güzel gün getirsin sevgilim. ✨❤️
+  </div>
+</section>
+
+<section class="section-card finale-box">
+  <button id="finaleBtn" type="button">Mutlu Yıllar Sevgilim 🎆</button>
+  <div id="finaleMsg">
+    🎆 Mutlu Yıllar Sevgilim! Yeni yılda da her anımda seninle gülmek, seninle büyümek en büyük mutluluğum. Seni çok seviyorum! ❤️✨
+  </div>
+</section>
+
